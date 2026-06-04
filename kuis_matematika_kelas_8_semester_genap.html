@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Kuis Matematika Kelas VIII</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Poppins & Lato -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+        }
+        .font-poppins {
+            font-family: 'Poppins', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+    <!-- CONTAINER UTAMA -->
+    <div class="max-w-7xl mx-auto px-4 py-6 md:py-10">
+        
+        <!-- HEADER DASHBOARD DENGAN INFORMASI SISWA -->
+        <header class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-violet-600 rounded-xl flex items-center justify-center text-white text-xl shadow-md shadow-violet-100">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold font-poppins text-slate-900">Ujian Matematika Interaktif</h1>
+                    <p class="text-xs md:text-sm text-slate-500 font-medium font-poppins">Kurikulum Merdeka — Kelas VIII Semester Genap</p>
+                </div>
+            </div>
+            
+            <!-- Live Global Score -->
+            <div class="bg-violet-50 border border-violet-100 rounded-xl px-4 py-2 flex items-center gap-3">
+                <i class="fa-solid fa-trophy text-amber-500 text-lg"></i>
+                <div>
+                    <span class="text-xs text-slate-500 block font-poppins leading-none">Skor Total</span>
+                    <span class="text-lg font-bold font-poppins text-violet-700" id="global-score">0 / 60</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVIGASI 6 TAB UTAMA (SUB-BAB MATERI) -->
+        <nav class="bg-white rounded-2xl shadow-sm border border-slate-100 p-2 mb-8 overflow-x-auto flex gap-2">
+            <button onclick="switchCategory(0)" id="tab-cat-0" class="tab-btn px-4 py-3 text-xs md:text-sm font-semibold rounded-xl transition-all duration-200 flex items-center gap-2 whitespace-nowrap bg-violet-600 text-white shadow-sm">
+                <i class="fa-solid fa-share-nodes"></i> 1. Relasi & Fungsi
+            </button>
+            <button onclick="switchCategory(1)" id="tab-cat-1" class="tab-btn px-4 py-3 text-xs md:text-sm font-semibold rounded-xl transition-all duration-200 flex items-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-50">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> 2. Pemetaan
+            </button>
+            <button onclick="switchCategory(2)" id="tab-cat-2" class="tab-btn px-4 py-3 text-xs md:text-sm font-semibold rounded-xl transition-all duration-200 flex items-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-50">
+                <i class="fa-solid fa-chart-line"></i> 3. Gradien & Tipot
+            </button>
+            <button onclick="switchCategory(3)" id="tab-cat-3" class="tab-btn px-4 py-3 text-xs md:text-sm font-semibold rounded-xl transition-all duration-200 flex items-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-50">
+                <i class="fa-solid fa-signature"></i> 4. Persamaan Garis (PGL)
+            </button>
+            <button onclick="switchCategory(4)" id="tab-cat-4" class="tab-btn px-4 py-3 text-xs md:text-sm font-semibold rounded-xl transition-all duration-200 flex items-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-50">
+                <i class="fa-solid fa-square-poll-vertical"></i> 5. Mean, Median, Modus
+            </button>
+            <button onclick="switchCategory(5)" id="tab-cat-5" class="tab-btn px-4 py-3 text-xs md:text-sm font-semibold rounded-xl transition-all duration-200 flex items-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-50">
+                <i class="fa-solid fa-percent"></i> 6. Kuartil & IQR
+            </button>
+        </nav>
+
+        <!-- CORE LAYOUT (KIRI: SOAL & KANAN: NAVIGASI NOMOR) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- PANEL KIRI: SOAL INTERAKTIF -->
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 relative overflow-hidden transition-all duration-300 min-h-[520px] flex flex-col justify-between">
+                    
+                    <!-- Detail Soal Atas -->
+                    <div>
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-6">
+                            <div>
+                                <span class="text-xs font-bold text-violet-600 tracking-wider uppercase font-poppins" id="info-nomor-soal">SOAL 1 DARI 10</span>
+                                <span class="ml-3 px-2.5 py-0.5 bg-violet-50 text-violet-700 text-[10px] font-bold rounded-full font-poppins">KLS VIII GENAP</span>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-400 bg-slate-50 px-3 py-1 rounded-full flex items-center gap-1 font-poppins">
+                                <i class="fa-solid fa-bookmark text-slate-300"></i> <span id="info-topik">Topik</span>
+                            </span>
+                        </div>
+
+                        <!-- Pertanyaan Utama -->
+                        <h2 class="text-base md:text-lg font-bold font-poppins text-slate-900 leading-relaxed mb-6" id="teks-pertanyaan">
+                            Memuat pertanyaan...
+                        </h2>
+
+                        <!-- Ilustrasi Visual Bersih (SVG) -->
+                        <div class="w-full flex justify-center py-6 bg-slate-50 rounded-2xl border border-slate-100 mb-6" id="visual-wrapper">
+                            <div id="visual-container" class="w-full max-w-[280px] h-[160px] flex items-center justify-center">
+                                <!-- Dinamis disisipkan via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Opsi Pilihan Ganda -->
+                        <div class="grid grid-cols-1 gap-3.5 mb-8" id="container-opsi">
+                            <!-- Dinamis disisipkan via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Tombol Navigasi Bawah -->
+                    <div class="flex items-center justify-between border-t border-slate-100 pt-6 mt-4">
+                        <button onclick="lewatiSoal()" class="px-5 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-800 transition-colors duration-200">
+                            Lewati Soal
+                        </button>
+                        <button onclick="periksaJawaban()" id="btn-periksa" class="px-6 py-3 bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold font-poppins rounded-xl transition-all duration-200 shadow-md shadow-violet-100 flex items-center gap-2">
+                            Periksa Jawaban <i class="fa-solid fa-circle-check"></i>
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- BOX PENJELASAN STEP-BY-STEP (TERSEMBUNYI SECARA DEFAULT) -->
+                <div id="box-pembahasan" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-6 md:p-8 shadow-sm transition-all duration-300">
+                    <div class="flex items-start gap-4">
+                        <div id="pembahasan-icon" class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg shrink-0">
+                            <i class="fa-solid fa-circle-info"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 id="pembahasan-judul" class="text-base font-bold font-poppins text-slate-900 mb-2">Penjelasan Langkah demi Langkah</h3>
+                            <div id="pembahasan-teks" class="text-sm md:text-base text-slate-600 space-y-4 leading-relaxed">
+                                <!-- Penjelasan disisipkan via JS -->
+                            </div>
+                            <div class="mt-6 flex justify-end">
+                                <button onclick="nextSoal()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold rounded-xl flex items-center gap-2 transition-colors duration-200 shadow">
+                                    Lanjut ke Soal Berikutnya <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- PANEL KANAN: NAVIGASI SOAL SUB-BAB AKTIF -->
+            <div class="flex flex-col gap-6">
+                
+                <!-- Navigasi Soal Mandiri Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                    <h3 class="text-base font-bold font-poppins text-slate-900 mb-5 pb-3 border-b border-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-compass text-violet-500"></i> Navigasi Bab Ini
+                    </h3>
+                    
+                    <!-- Grid Angka 1-10 -->
+                    <div class="grid grid-cols-5 gap-3 mb-6" id="grid-navigasi">
+                        <!-- Tombol 1-10 dinamis disisipkan via JS -->
+                    </div>
+
+                    <!-- Indikator Keterangan Warna -->
+                    <div class="border-t border-slate-100 pt-5 space-y-3">
+                        <div class="flex items-center justify-between text-xs text-slate-500 font-poppins">
+                            <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 bg-violet-600 rounded-md"></span> Aktif</span>
+                            <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 bg-emerald-500 rounded-md"></span> Benar</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 font-poppins">
+                            <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 bg-rose-500 rounded-md"></span> Salah</span>
+                            <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 bg-slate-100 rounded-md border border-slate-200"></span> Belum</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bab Score Card -->
+                <div class="bg-gradient-to-br from-violet-600 to-indigo-900 rounded-2xl text-white p-6 shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 opacity-10 text-[140px] font-bold select-none pointer-events-none font-poppins">
+                        8
+                    </div>
+                    <h3 class="text-sm font-semibold text-violet-200 font-poppins uppercase tracking-wider mb-4">Kemajuan Bab Ini</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white/10 p-4 rounded-xl backdrop-blur-sm">
+                            <span class="text-xs text-violet-200 block mb-1">Kemajuan</span>
+                            <span class="text-2xl font-bold font-poppins" id="score-progres">0/10</span>
+                            <span class="text-[10px] text-violet-100 block mt-1">soal dikerjakan</span>
+                        </div>
+                        <div class="bg-white/10 p-4 rounded-xl backdrop-blur-sm">
+                            <span class="text-xs text-violet-200 block mb-1">Akurasi</span>
+                            <span class="text-2xl font-bold font-poppins text-emerald-300" id="score-benar">0</span>
+                            <span class="text-[10px] text-violet-100 block mt-1">benar</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SCRIPT DATASET 60 SOAL & JAWABAN & INTERAKSI -->
+    <script>
+        // Database 6 Bab Utama, Masing-masing 10 Soal
+        const dataset = [
+            // BAB 1: RELASI DAN FUNGSI
+            [
+                {
+                    level: "SOAL 1", topic: "Relasi A ke B",
+                    question: "Diketahui himpunan A = {1, 2, 3, 4} dan B = {2, 4, 6, 8}. Relasi dari A ke B adalah 'dua kali dari' (yang berarti anggota B adalah dua kali dari anggota A atau y = 2x). Manakah representasi himpunan pasangan berurutan (HPB) yang benar?",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="25" cy="50" r="15" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/><circle cx="75" cy="50" r="15" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/><text x="25" y="52" font-size="6" text-anchor="middle" fill="#6d28d9" font-weight="bold">A</text><text x="75" y="52" font-size="6" text-anchor="middle" fill="#6d28d9" font-weight="bold">B</text><path d="M40,50 L60,50" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="2 2"/><text x="50" y="44" font-size="4" text-anchor="middle" fill="#6d28d9">y = 2x</text></svg>`,
+                    options: [
+                        { id: 'A', text: "{(1,2), (2,4), (3,6), (4,8)}" },
+                        { id: 'B', text: "{(2,1), (4,2), (6,3), (8,4)}" },
+                        { id: 'C', text: "{(1,4), (2,6), (3,8)}" },
+                        { id: 'D', text: "{(1,2), (2,3), (3,4), (4,5)}" }
+                    ],
+                    correct: 'A',
+                    explanation: "Relasi dari A ke B adalah y = 2x. Untuk setiap x di himpunan A, pasangannya di B adalah:<br>1 &rarr; 2 (karena 2 = 2 &times; 1)<br>2 &rarr; 4 (karena 4 = 2 &times; 2)<br>3 &rarr; 6 (karena 6 = 2 &times; 3)<br>4 &rarr; 8 (karena 8 = 2 &times; 4)<br>Sehingga Himpunan Pasangan Berurutannya (HPB) adalah {(1,2), (2,4), (3,6), (4,8)}."
+                },
+                {
+                    level: "SOAL 2", topic: "Setengah Dari",
+                    question: "Diketahui himpunan A = {2, 4, 6} dan B = {1, 2, 3, 4}. Jika relasi dari A ke B adalah 'setengah dari' (artinya anggota B adalah setengah dari anggota A, atau y = 1/2 &times; x), tentukan HPB relasi tersebut.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="15" y="30" width="30" height="40" fill="#f5f3ff" stroke="#8b5cf6" rx="4"/><rect x="55" y="30" width="30" height="40" fill="#f5f3ff" stroke="#8b5cf6" rx="4"/><text x="30" y="52" font-size="5" text-anchor="middle" fill="#6d28d9" font-weight="bold">A={2,4,6}</text><text x="70" y="52" font-size="5" text-anchor="middle" fill="#6d28d9" font-weight="bold">B={1..4}</text><path d="M45,50 L55,50" stroke="#8b5cf6" stroke-width="1" marker-end="url(#arrow)"/></svg>`,
+                    options: [
+                        { id: 'A', text: "{(2,4), (4,2), (6,3)}" },
+                        { id: 'B', text: "{(2,1), (4,2), (6,3)}" },
+                        { id: 'C', text: "{(2,2), (4,4)}" },
+                        { id: 'D', text: "{(1,2), (2,4), (3,6)}" }
+                    ],
+                    correct: 'B',
+                    explanation: "Sesuai dengan syarat relasi 'setengah dari' (y = setengah dari x):<br>2 &rarr; 1 (karena 1 adalah setengah dari 2)<br>4 &rarr; 2 (karena 2 adalah setengah dari 4)<br>6 &rarr; 3 (karena 3 adalah setengah dari 6)<br>Maka HPB yang terbentuk adalah {(2,1), (4,2), (6,3)}."
+                },
+                {
+                    level: "SOAL 3", topic: "Domain, Kodomain, Range",
+                    question: "Diberikan himpunan pasangan berurutan: {(1,3), (2,5), (3,7), (4,9)}. Manakah domain, kodomain, dan range yang benar dari relasi ini?",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="20" width="60" height="60" fill="#f1f5f9" stroke="#cbd5e1" rx="4"/><text x="50" y="45" font-size="5" text-anchor="middle" fill="#475569">(x, y)</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#8b5cf6">x = Domain, y = Range</text></svg>`,
+                    options: [
+                        { id: 'A', text: "Domain = {1,2,3,4}; Range = {3,5,7,9}" },
+                        { id: 'B', text: "Domain = {3,5,7,9}; Range = {1,2,3,4}" },
+                        { id: 'C', text: "Domain = {1,3}; Range = {2,4}" },
+                        { id: 'D', text: "Domain = {1,2,3,4,5,7,9}; Range = {0}" }
+                    ],
+                    correct: 'A',
+                    explanation: "Pada himpunan pasangan berurutan (x, y):<br>1) <strong>Domain (Daerah Asal)</strong> adalah semua nilai x pada elemen pertama: {1, 2, 3, 4}.<br>2) <strong>Range (Daerah Hasil)</strong> adalah semua nilai y pada elemen kedua: {3, 5, 7, 9}."
+                },
+                {
+                    level: "SOAL 4", topic: "Definisi Fungsi",
+                    question: "Diberikan relasi dalam diagram panah: 1 &rarr; 2, 2 &rarr; 4, 3 &rarr; 6. Apakah relasi ini merupakan sebuah fungsi (pemetaan)?",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="30" cy="30" r="4" fill="#8b5cf6"/><circle cx="30" cy="50" r="4" fill="#8b5cf6"/><circle cx="30" cy="70" r="4" fill="#8b5cf6"/><circle cx="70" cy="30" r="4" fill="#e2e8f0"/><circle cx="70" cy="50" r="4" fill="#e2e8f0"/><circle cx="70" cy="70" r="4" fill="#e2e8f0"/><path d="M34,30 L66,30" stroke="#8b5cf6" marker-end="url(#arrow)"/><path d="M34,50 L66,50" stroke="#8b5cf6" marker-end="url(#arrow)"/><path d="M34,70 L66,70" stroke="#8b5cf6" marker-end="url(#arrow)"/></svg>`,
+                    options: [
+                        { id: 'A', text: "Ya, karena setiap anggota domain memiliki pasangan di kodomain" },
+                        { id: 'B', text: "Ya, karena setiap anggota domain berpasangan tepat satu dengan anggota kodomain" },
+                        { id: 'C', text: "Bukan, karena ada anggota kodomain yang tidak terisi" },
+                        { id: 'D', text: "Bukan, karena jumlah anggotanya sama" }
+                    ],
+                    correct: 'B',
+                    explanation: "Syarat mutlak sebuah relasi disebut <strong>Fungsi</strong> adalah setiap anggota di daerah asal (Domain) harus dipasangkan dengan <strong>tepat satu</strong> anggota di daerah kawan (Kodomain). Karena 1, 2, dan 3 masing-masing hanya mempunyai 1 panah pasangan, maka relasi ini adalah fungsi."
+                },
+                {
+                    level: "SOAL 5", topic: "Uji Fungsi HPB",
+                    question: "Selidikilah himpunan pasangan berurutan berikut: {(1,2), (2,4), (3,6), (3,7)}. Apakah himpunan tersebut merupakan fungsi?",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="15" y="25" width="70" height="50" fill="#fff1f2" stroke="#fda4af" rx="5"/><text x="50" y="45" font-size="5" text-anchor="middle" fill="#be123c" font-weight="bold">Angka 3 muncul dua kali</text><text x="50" y="58" font-size="5" text-anchor="middle" fill="#be123c">(3,6) dan (3,7)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "Ya, karena semua memiliki pasangan" },
+                        { id: 'B', text: "Bukan, karena angka 3 pada domain berpasangan dengan dua nilai berbeda (6 dan 7)" },
+                        { id: 'C', text: "Ya, karena polanya berurutan naik" },
+                        { id: 'D', text: "Bukan, karena tidak ada pasangan untuk angka 4" }
+                    ],
+                    correct: 'B',
+                    explanation: "Himpunan ini <strong>bukan fungsi</strong> karena anggota domain yaitu '3' bercabang atau muncul dua kali, berpasangan dengan 6 dan 7. Di dalam fungsi, anggota daerah asal tidak boleh bercabang."
+                },
+                {
+                    level: "SOAL 6", topic: "Nilai Fungsi",
+                    question: "Sebuah fungsi ditentukan oleh rumus f(x) = 3x + 2. Hitunglah nilai dari f(2), f(5), dan f(10).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#f5f3ff" stroke="#8b5cf6" rx="4"/><text x="50" y="48" font-size="6" text-anchor="middle" fill="#6d28d9" font-weight="bold">f(x) = 3x + 2</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#6d28d9">Substitusi nilai x</text></svg>`,
+                    options: [
+                        { id: 'A', text: "f(2) = 8; f(5) = 17; f(10) = 32" },
+                        { id: 'B', text: "f(2) = 6; f(5) = 15; f(10) = 30" },
+                        { id: 'C', text: "f(2) = 5; f(5) = 10; f(10) = 15" },
+                        { id: 'D', text: "f(2) = 8; f(5) = 15; f(10) = 35" }
+                    ],
+                    correct: 'A',
+                    explanation: "Lakukan substitusi nilai x ke dalam rumus f(x) = 3x + 2:<br>1) f(2) = 3(2) + 2 = 6 + 2 = 8<br>2) f(5) = 3(5) + 2 = 15 + 2 = 17<br>3) f(10) = 3(10) + 2 = 30 + 2 = 32."
+                },
+                {
+                    level: "SOAL 7", topic: "Tabel Nilai Fungsi",
+                    question: "Diketahui rumus fungsi f(x) = 5x - 1. Lengkapilah f(x) berturut-turut untuk nilai x = 1, 2, 4, dan 7.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="15" y="25" width="70" height="50" fill="#f8fafc" stroke="#cbd5e1" rx="4"/><line x1="15" y1="50" x2="85" y2="50" stroke="#cbd5e1"/><text x="25" y="42" font-size="5" fill="#475569">x = 1, 2, 4, 7</text><text x="25" y="62" font-size="5" fill="#8b5cf6">f(x) = 5x - 1</text></svg>`,
+                    options: [
+                        { id: 'A', text: "4, 9, 14, 19" },
+                        { id: 'B', text: "4, 9, 19, 34" },
+                        { id: 'C', text: "5, 10, 20, 35" },
+                        { id: 'D', text: "3, 8, 18, 33" }
+                    ],
+                    correct: 'B',
+                    explanation: "Masukkan masing-masing nilai x ke rumus f(x) = 5x - 1:<br>- x=1 &rarr; f(1) = 5(1) - 1 = 4<br>- x=2 &rarr; f(2) = 5(2) - 1 = 9<br>- x=4 &rarr; f(4) = 5(4) - 1 = 19<br>- x=7 &rarr; f(7) = 5(7) - 1 = 34.<br>Hasil berturut-turut adalah 4, 9, 19, 34."
+                },
+                {
+                    level: "SOAL 8", topic: "Analisis Fungsi",
+                    question: "Tentukan apakah relasi HPB berikut merupakan fungsi: {(2,1), (3,2), (4,3), (5,4)}.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="30" width="60" height="40" fill="#f0fdf4" stroke="#4ade80" rx="4"/><text x="50" y="52" font-size="5" text-anchor="middle" fill="#166534" font-weight="bold">Domain tidak berulang</text></svg>`,
+                    options: [
+                        { id: 'A', text: "Ya, merupakan fungsi" },
+                        { id: 'B', text: "Bukan, karena angka hasilnya berurutan" },
+                        { id: 'C', text: "Bukan, karena bukan angka genap" },
+                        { id: 'D', text: "Semua salah" }
+                    ],
+                    correct: 'A',
+                    explanation: "Ya, relasi ini merupakan fungsi karena setiap elemen pertama (domain) yaitu {2, 3, 4, 5} berbeda semua dan tidak ada yang berulang (tidak bercabang)."
+                },
+                {
+                    level: "SOAL 9", topic: "Rumus Fungsi Kontekstual",
+                    question: "Sebuah toko buku memberikan tarif: 1 buku = Rp8.000, 2 buku = Rp16.000, 3 buku = Rp24.000. Nyatakan hubungan jumlah buku (x) dengan harga f(x) dalam rumus fungsi.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="30" y="30" width="40" height="40" fill="#fef3c7" stroke="#fbbf24" rx="4"/><text x="50" y="52" font-size="6" text-anchor="middle" fill="#92400e" font-weight="bold">x &times; Rp8.000</text></svg>`,
+                    options: [
+                        { id: 'A', text: "f(x) = 8.000 + x" },
+                        { id: 'B', text: "f(x) = 8.000x" },
+                        { id: 'C', text: "f(x) = 8.000 / x" },
+                        { id: 'D', text: "f(x) = 4.000x" }
+                    ],
+                    correct: 'B',
+                    explanation: "Harga total buku diperoleh dengan mengalikan jumlah buku (x) dengan harga satuannya (Rp8.000). Maka rumus fungsinya adalah f(x) = 8.000x."
+                },
+                {
+                    level: "SOAL 10", topic: "Konstruksi Fungsi",
+                    question: "Diketahui A = {a, b, c, d} dan B = {1, 2, 3}. Manakah di bawah ini yang merupakan contoh pemetaan (fungsi) dari A ke B?",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="30" cy="50" r="15" fill="#f5f3ff" stroke="#8b5cf6"/><circle cx="70" cy="50" r="15" fill="#f5f3ff" stroke="#8b5cf6"/><text x="30" y="52" font-size="6" text-anchor="middle" fill="#6d28d9">A</text><text x="70" y="52" font-size="6" text-anchor="middle" fill="#6d28d9">B</text></svg>`,
+                    options: [
+                        { id: 'A', text: "{(a,1), (b,2), (c,3), (d,1)}" },
+                        { id: 'B', text: "{(a,1), (a,2), (b,3)}" },
+                        { id: 'C', text: "{(a,1), (b,2), (c,3)}" },
+                        { id: 'D', text: "{(1,a), (2,b), (3,c)}" }
+                    ],
+                    correct: 'A',
+                    explanation: "Opsi A {(a,1), (b,2), (c,3), (d,1)} merupakan fungsi dari A ke B karena semua anggota A {a, b, c, d} memiliki tepat satu pasangan di B. Opsi B salah karena 'a' bercabang, Opsi C salah karena 'd' tidak punya pasangan, Opsi D adalah relasi terbalik dari B ke A."
+                }
+            ],
+            // BAB 2: PEMETAAN DAN BANYAK PEMETAAN
+            [
+                {
+                    level: "SOAL 1", topic: "Banyak Pemetaan A ke B",
+                    question: "Jika A = {1, 2, 3} dan B = {a, b, c, d}, tentukan banyaknya fungsi (pemetaan) yang mungkin dibentuk dari himpunan A ke himpunan B.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#ec4899" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#be185d" font-weight="bold">Rumus: n(B) pangkat n(A)</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#be185d">n(A) = 3, n(B) = 4</text></svg>`,
+                    options: [
+                        { id: 'A', text: "12" },
+                        { id: 'B', text: "64" },
+                        { id: 'C', text: "81" },
+                        { id: 'D', text: "16" }
+                    ],
+                    correct: 'B',
+                    explanation: "Rumus banyaknya pemetaan dari himpunan A ke B adalah n(B)<sup>n(A)</sup>.<br>Diketahui n(A) = 3 dan n(B) = 4.<br>Maka banyak pemetaan = 4<sup>3</sup> = 4 &times; 4 &times; 4 = 64."
+                },
+                {
+                    level: "SOAL 2", topic: "Banyak Pemetaan",
+                    question: "Jika jumlah anggota himpunan A adalah |A| = 2 dan jumlah anggota himpunan B adalah |B| = 5, tentukan banyaknya pemetaan dari A ke B.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="25" fill="#fdf2f8" stroke="#ec4899"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#be185d">|A| = 2, |B| = 5</text><text x="50" y="58" font-size="5" text-anchor="middle" fill="#be185d">Banyaknya = 5²</text></svg>`,
+                    options: [
+                        { id: 'A', text: "10" },
+                        { id: 'B', text: "25" },
+                        { id: 'C', text: "32" },
+                        { id: 'D', text: "125" }
+                    ],
+                    correct: 'B',
+                    explanation: "Banyak pemetaan dari A ke B adalah n(B)<sup>n(A)</sup> = 5<sup>2</sup> = 25."
+                },
+                {
+                    level: "SOAL 3", topic: "Banyak Pemetaan",
+                    question: "Jika jumlah anggota himpunan A adalah |A| = 4 dan jumlah anggota himpunan B adalah |B| = 3, tentukan banyaknya pemetaan dari A ke B.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#ec4899" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#be185d">n(A) = 4, n(B) = 3</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#be185d">Banyaknya = 3⁴</text></svg>`,
+                    options: [
+                        { id: 'A', text: "12" },
+                        { id: 'B', text: "64" },
+                        { id: 'C', text: "81" },
+                        { id: 'D', text: "256" }
+                    ],
+                    correct: 'C',
+                    explanation: "Banyak pemetaan dari A ke B adalah n(B)<sup>n(A)</sup> = 3<sup>4</sup> = 3 &times; 3 &times; 3 &times; 3 = 81."
+                },
+                {
+                    level: "SOAL 4", topic: "Banyak Pemetaan",
+                    question: "Hitunglah banyaknya fungsi yang dapat dibuat dari himpunan dengan 5 anggota ke himpunan dengan 2 anggota.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="25" fill="#fdf2f8" stroke="#ec4899"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#be185d">Domain = 5, Kodomain = 2</text><text x="50" y="58" font-size="5" text-anchor="middle" fill="#be185d">Banyaknya = 2⁵</text></svg>`,
+                    options: [
+                        { id: 'A', text: "10" },
+                        { id: 'B', text: "25" },
+                        { id: 'C', text: "32" },
+                        { id: 'D', text: "50" }
+                    ],
+                    correct: 'C',
+                    explanation: "Banyak fungsi = (anggota kodomain)<sup>(anggota domain)</sup> = 2<sup>5</sup> = 32."
+                },
+                {
+                    level: "SOAL 5", topic: "Banyak Pemetaan",
+                    question: "Hitunglah banyaknya fungsi yang dapat dibuat dari himpunan dengan 3 anggota ke himpunan dengan 6 anggota.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#ec4899" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#be185d">Domain = 3, Kodomain = 6</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#be185d">Banyaknya = 6³</text></svg>`,
+                    options: [
+                        { id: 'A', text: "18" },
+                        { id: 'B', text: "108" },
+                        { id: 'C', text: "216" },
+                        { id: 'D', text: "729" }
+                    ],
+                    correct: 'C',
+                    explanation: "Banyak fungsi = 6<sup>3</sup> = 6 &times; 6 &times; 6 = 216."
+                },
+                {
+                    level: "SOAL 6", topic: "Banyak Pemetaan",
+                    question: "Jika himpunan A memiliki 6 anggota dan B memiliki 4 anggota, tentukan banyaknya fungsi yang mungkin dari A ke B.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="25" fill="#fdf2f8" stroke="#ec4899"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#be185d">Domain = 6, Kodomain = 4</text><text x="50" y="58" font-size="5" text-anchor="middle" fill="#be185d">Banyaknya = 4⁶</text></svg>`,
+                    options: [
+                        { id: 'A', text: "24" },
+                        { id: 'B', text: "1.024" },
+                        { id: 'C', text: "4.096" },
+                        { id: 'D', text: "16.384" }
+                    ],
+                    correct: 'C',
+                    explanation: "Banyak fungsi dari A ke B = n(B)<sup>n(A)</sup> = 4<sup>6</sup> = 4.096."
+                },
+                {
+                    level: "SOAL 7", topic: "Banyak Pemetaan",
+                    question: "Suatu fungsi memetakan himpunan A = {1, 2, 3, 4} ke B = {a, b}. Berapa banyak fungsi yang dapat dibentuk?",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#ec4899" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#be185d">n(A) = 4, n(B) = 2</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#be185d">Banyaknya = 2⁴</text></svg>`,
+                    options: [
+                        { id: 'A', text: "8" },
+                        { id: 'B', text: "16" },
+                        { id: 'C', text: "32" },
+                        { id: 'D', text: "64" }
+                    ],
+                    correct: 'B',
+                    explanation: "Diketahui n(A) = 4 dan n(B) = 2. Banyak fungsi dari A ke B = 2<sup>4</sup> = 16."
+                },
+                {
+                    level: "SOAL 8", topic: "Banyak Pemetaan",
+                    question: "Tentukan banyaknya fungsi yang mungkin dari himpunan A = {a, b, c} ke B = {1, 2, 3, 4, 5}.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="25" fill="#fdf2f8" stroke="#ec4899"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#be185d">n(A) = 3, n(B) = 5</text><text x="50" y="58" font-size="5" text-anchor="middle" fill="#be185d">Banyaknya = 5³</text></svg>`,
+                    options: [
+                        { id: 'A', text: "15" },
+                        { id: 'B', text: "125" },
+                        { id: 'C', text: "243" },
+                        { id: 'D', text: "150" }
+                    ],
+                    correct: 'B',
+                    explanation: "Diketahui n(A) = 3 dan n(B) = 5. Banyak fungsi dari A ke B = 5<sup>3</sup> = 125."
+                },
+                {
+                    level: "SOAL 9", topic: "Banyak Pemetaan",
+                    question: "Suatu himpunan domain memiliki 2 anggota dan kodomain memiliki 10 anggota. Berapa banyaknya fungsi yang mungkin?",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#ec4899" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#be185d">Domain = 2, Kodomain = 10</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#be185d">Banyaknya = 10²</text></svg>`,
+                    options: [
+                        { id: 'A', text: "20" },
+                        { id: 'B', text: "100" },
+                        { id: 'C', text: "1.000" },
+                        { id: 'D', text: "10.000" }
+                    ],
+                    correct: 'B',
+                    explanation: "Banyak fungsi = (kodomain)<sup>(domain)</sup> = 10<sup>2</sup> = 100."
+                },
+                {
+                    level: "SOAL 10", topic: "Banyak Pemetaan",
+                    question: "Jika domain berisi 4 anggota dan kodomain berisi 4 anggota, tentukan banyak fungsi yang dapat dibentuk.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="25" fill="#fdf2f8" stroke="#ec4899"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#be185d">Domain = 4, Kodomain = 4</text><text x="50" y="58" font-size="5" text-anchor="middle" fill="#be185d">Banyaknya = 4⁴</text></svg>`,
+                    options: [
+                        { id: 'A', text: "16" },
+                        { id: 'B', text: "64" },
+                        { id: 'C', text: "256" },
+                        { id: 'D', text: "1.024" }
+                    ],
+                    correct: 'C',
+                    explanation: "Banyak fungsi = 4<sup>4</sup> = 4 &times; 4 &times; 4 &times; 4 = 256."
+                }
+            ],
+            // BAB 3: GRADIEN DAN TITIK POTONG
+            [
+                {
+                    level: "SOAL 1", topic: "Gradien Dua Titik",
+                    question: "Tentukan gradien garis yang melalui titik (2, 3) dan (6, 11).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="20" y1="80" x2="80" y2="20" stroke="#0ea5e9" stroke-width="2"/><circle cx="35" cy="65" r="3" fill="#ef4444"/><text x="40" y="70" font-size="4" fill="#0ea5e9">(2,3)</text><circle cx="65" cy="35" r="3" fill="#ef4444"/><text x="70" y="40" font-size="4" fill="#0ea5e9">(6,11)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "1" },
+                        { id: 'B', text: "2" },
+                        { id: 'C', text: "3" },
+                        { id: 'D', text: "4" }
+                    ],
+                    correct: 'B',
+                    explanation: "Rumus gradien dua titik adalah m = (y<sub>2</sub> - y<sub>1</sub>) / (x<sub>2</sub> - x<sub>1</sub>).<br>Diketahui titik (2,3) dan (6,11).<br>m = (11 - 3) / (6 - 2) = 8 / 4 = 2."
+                },
+                {
+                    level: "SOAL 2", topic: "Gradien Dua Titik",
+                    question: "Tentukan gradien garis yang melalui titik (-1, 4) dan (3, 8).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="20" y1="70" x2="80" y2="30" stroke="#0ea5e9" stroke-width="2"/><circle cx="30" cy="63" r="3" fill="#ef4444"/><text x="35" y="68" font-size="4" fill="#0ea5e9">(-1,4)</text><circle cx="70" cy="37" r="3" fill="#ef4444"/><text x="75" y="42" font-size="4" fill="#0ea5e9">(3,8)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "1" },
+                        { id: 'B', text: "2" },
+                        { id: 'C', text: "3" },
+                        { id: 'D', text: "4" }
+                    ],
+                    correct: 'A',
+                    explanation: "m = (y<sub>2</sub> - y<sub>1</sub>) / (x<sub>2</sub> - x<sub>1</sub>)<br>m = (8 - 4) / (3 - (-1)) = 4 / (3 + 1) = 4 / 4 = 1."
+                },
+                {
+                    level: "SOAL 3", topic: "Gradien Persamaan Garis",
+                    question: "Hitunglah nilai gradien dari persamaan garis y = 4x + 7.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#e0f2fe" stroke="#0ea5e9" rx="4"/><text x="50" y="48" font-size="6" text-anchor="middle" fill="#0369a1" font-weight="bold">y = mx + c</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#0369a1">m adalah gradien</text></svg>`,
+                    options: [
+                        { id: 'A', text: "m = 7" },
+                        { id: 'B', text: "m = 4" },
+                        { id: 'C', text: "m = -4" },
+                        { id: 'D', text: "m = 11" }
+                    ],
+                    correct: 'B',
+                    explanation: "Persamaan garis dalam bentuk eksplisit adalah y = mx + c, di mana koefisien x (yaitu m) adalah gradiennya. Dari persamaan y = 4x + 7, maka nilai m = 4."
+                },
+                {
+                    level: "SOAL 4", topic: "Gradien Persamaan Garis",
+                    question: "Hitunglah nilai gradien dari persamaan garis y = -2x + 5.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#e0f2fe" stroke="#0ea5e9" rx="4"/><text x="50" y="52" font-size="6" text-anchor="middle" fill="#0369a1" font-weight="bold">y = -2x + 5</text></svg>`,
+                    options: [
+                        { id: 'A', text: "m = 5" },
+                        { id: 'B', text: "m = 2" },
+                        { id: 'C', text: "m = -2" },
+                        { id: 'D', text: "m = -5" }
+                    ],
+                    correct: 'C',
+                    explanation: "Berdasarkan bentuk y = mx + c, koefisien didepan variabel x adalah gradiennya. Maka gradien dari y = -2x + 5 adalah m = -2."
+                },
+                {
+                    level: "SOAL 5", topic: "Titik Potong Sumbu-Y",
+                    question: "Tentukan titik potong dengan sumbu-Y dari persamaan garis y = 5x - 8.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="50" y1="10" x2="50" y2="90" stroke="#cbd5e1" stroke-width="1.5"/><line x1="10" y1="50" x2="90" y2="50" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="50" cy="75" r="3" fill="#ef4444"/><text x="56" y="77" font-size="5" fill="#ef4444">Titik Potong Y</text></svg>`,
+                    options: [
+                        { id: 'A', text: "(5, 0)" },
+                        { id: 'B', text: "(0, 8)" },
+                        { id: 'C', text: "(0, -8)" },
+                        { id: 'D', text: "(-8, 0)" }
+                    ],
+                    correct: 'C',
+                    explanation: "Titik potong sumbu-Y terjadi saat nilai x = 0.<br>y = 5(0) - 8 = -8.<br>Sehingga titik potongnya berada pada koordinat (0, -8)."
+                },
+                {
+                    level: "SOAL 6", topic: "Titik Potong Sumbu-Y",
+                    question: "Tentukan titik potong dengan sumbu-Y dari persamaan garis y = -3x + 12.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="50" y1="10" x2="50" y2="90" stroke="#cbd5e1"/><line x1="10" y1="50" x2="90" y2="50" stroke="#cbd5e1"/><circle cx="50" cy="25" r="3" fill="#ef4444"/><text x="56" y="27" font-size="5" fill="#ef4444">Tipot Sumbu-Y</text></svg>`,
+                    options: [
+                        { id: 'A', text: "(0, 12)" },
+                        { id: 'B', text: "(12, 0)" },
+                        { id: 'C', text: "(0, -12)" },
+                        { id: 'D', text: "(-3, 12)" }
+                    ],
+                    correct: 'A',
+                    explanation: "Titik potong sumbu-Y diperoleh saat x = 0.<br>y = -3(0) + 12 = 12.<br>Sehingga koordinatnya adalah (0, 12)."
+                },
+                {
+                    level: "SOAL 7", topic: "Gradien Garis",
+                    question: "Tentukan gradien garis yang melalui titik (-2, -1) dan (4, 5).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="20" y1="80" x2="80" y2="20" stroke="#0ea5e9" stroke-width="2"/><circle cx="30" cy="70" r="3" fill="#ef4444"/><text x="34" y="75" font-size="4" fill="#0ea5e9">(-2,-1)</text><circle cx="70" cy="30" r="3" fill="#ef4444"/><text x="74" y="35" font-size="4" fill="#0ea5e9">(4,5)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "m = -1" },
+                        { id: 'B', text: "m = 1" },
+                        { id: 'C', text: "m = 2" },
+                        { id: 'D', text: "m = 1.5" }
+                    ],
+                    correct: 'B',
+                    explanation: "m = (y<sub>2</sub> - y<sub>1</sub>) / (x<sub>2</sub> - x<sub>1</sub>)<br>m = (5 - (-1)) / (4 - (-2)) = (5 + 1) / (4 + 2) = 6 / 6 = 1."
+                },
+                {
+                    level: "SOAL 8", topic: "Gradien dari Grafik",
+                    question: "Perhatikan data titik pada bidang koordinat berikut. Titik pertama adalah (2, 3) dan titik kedua adalah (4, 6). Tentukan gradien garis yang menghubungkan kedua titik tersebut.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="20" y1="80" x2="80" y2="20" stroke="#0ea5e9" stroke-width="1.5"/><circle cx="40" cy="60" r="3" fill="#ef4444"/><text x="44" y="65" font-size="4" fill="#0369a1">(2,3)</text><circle cx="60" cy="40" r="3" fill="#ef4444"/><text x="64" y="45" font-size="4" fill="#0369a1">(4,6)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "1" },
+                        { id: 'B', text: "3/2" },
+                        { id: 'C', text: "2/3" },
+                        { id: 'D', text: "3" }
+                    ],
+                    correct: 'B',
+                    explanation: "x<sub>1</sub> = 2, y<sub>1</sub> = 3, x<sub>2</sub> = 4, y<sub>2</sub> = 6.<br>m = (6 - 3) / (4 - 2) = 3/2."
+                },
+                {
+                    level: "SOAL 9", topic: "Gradien Sejajar",
+                    question: "Tentukan gradien suatu garis baru jika garis tersebut sejajar dengan garis y = 3x - 2.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="20" y1="40" x2="80" y2="40" stroke="#0ea5e9" stroke-width="2"/><line x1="20" y1="60" x2="80" y2="60" stroke="#0ea5e9" stroke-width="2"/><text x="50" y="32" font-size="5" text-anchor="middle" fill="#0ea5e9">Sejajar: m1 = m2</text></svg>`,
+                    options: [
+                        { id: 'A', text: "m = -3" },
+                        { id: 'B', text: "m = 3" },
+                        { id: 'C', text: "m = 1/3" },
+                        { id: 'D', text: "m = -1/3" }
+                    ],
+                    correct: 'B',
+                    explanation: "Dua buah garis yang saling <strong>sejajar</strong> memiliki nilai gradien yang sama (m<sub>1</sub> = m<sub>2</sub>). Karena gradien garis y = 3x - 2 adalah 3, maka gradien garis yang sejajar dengannya juga bernilai 3."
+                },
+                {
+                    level: "SOAL 10", topic: "Gradien Tegak Lurus",
+                    question: "Tentukan gradien suatu garis baru jika garis tersebut saling tegak lurus dengan garis y = 1/2 &times; x + 4.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="50" y1="20" x2="50" y2="80" stroke="#0ea5e9" stroke-width="2"/><line x1="20" y1="50" x2="80" y2="50" stroke="#ef4444" stroke-width="2"/><text x="50" y="15" font-size="5" text-anchor="middle" fill="#0369a1">Tegak Lurus: m1 &times; m2 = -1</text></svg>`,
+                    options: [
+                        { id: 'A', text: "m = 2" },
+                        { id: 'B', text: "m = -2" },
+                        { id: 'C', text: "m = 1/2" },
+                        { id: 'D', text: "m = -1/2" }
+                    ],
+                    correct: 'B',
+                    explanation: "Dua buah garis yang saling <strong>tegak lurus</strong> memenuhi rumus m<sub>1</sub> &times; m<sub>2</sub> = -1.<br>Gradien garis pertama m<sub>1</sub> = 1/2.<br>1/2 &times; m<sub>2</sub> = -1 &rarr; m<sub>2</sub> = -2."
+                }
+            ],
+            // BAB 4: PERSAMAAN GARIS LURUS
+            [
+                {
+                    level: "SOAL 1", topic: "Persamaan Garis m & C",
+                    question: "Tentukan persamaan garis yang memiliki gradien m = 3 dan melalui titik potong sumbu-Y di (0, 2).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="25" width="60" height="50" fill="#f5f3ff" stroke="#8b5cf6" rx="5"/><text x="50" y="45" font-size="5" text-anchor="middle" fill="#6d28d9">m = 3, c = 2</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#6d28d9">y = mx + c</text></svg>`,
+                    options: [
+                        { id: 'A', text: "y = 3x - 2" },
+                        { id: 'B', text: "y = 3x + 2" },
+                        { id: 'C', text: "y = 2x + 3" },
+                        { id: 'D', text: "y = -3x + 2" }
+                    ],
+                    correct: 'B',
+                    explanation: "Masukkan nilai gradien m = 3 dan konstanta titik potong sumbu-Y (c = 2) ke rumus umum persamaan garis eksplisit:<br>y = mx + c &rarr; y = 3x + 2."
+                },
+                {
+                    level: "SOAL 2", topic: "PGL Melalui 2 Titik",
+                    question: "Tentukan persamaan garis yang melalui titik (2, 5) dan (6, 13).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="20" y1="80" x2="80" y2="20" stroke="#8b5cf6" stroke-width="2"/><circle cx="35" cy="65" r="3" fill="#ec4899"/><text x="40" y="70" font-size="4" fill="#8b5cf6">(2,5)</text><circle cx="65" cy="35" r="3" fill="#ec4899"/><text x="70" y="40" font-size="4" fill="#8b5cf6">(6,13)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "y = 2x + 1" },
+                        { id: 'B', text: "y = 3x - 1" },
+                        { id: 'C', text: "y = 2x - 1" },
+                        { id: 'D', text: "y = x + 3" }
+                    ],
+                    correct: 'A',
+                    explanation: "Langkah 1: Cari gradiennya (m):<br>m = (13 - 5) / (6 - 2) = 8 / 4 = 2.<br>Langkah 2: Gunakan rumus y - y<sub>1</sub> = m(x - x<sub>1</sub>) dengan titik (2,5):<br>y - 5 = 2(x - 2)<br>y - 5 = 2x - 4 &rarr; y = 2x + 1."
+                },
+                {
+                    level: "SOAL 3", topic: "PGL Diketahui Gradien",
+                    question: "Tentukan persamaan garis dengan gradien m = -2 dan titik potong sumbu-Y adalah 8 (koordinat (0,8)).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="25" width="60" height="50" fill="#f5f3ff" stroke="#8b5cf6" rx="5"/><text x="50" y="45" font-size="5" text-anchor="middle" fill="#6d28d9">m = -2</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#6d28d9">Y-intercept (c) = 8</text></svg>`,
+                    options: [
+                        { id: 'A', text: "y = -2x - 8" },
+                        { id: 'B', text: "y = 2x + 8" },
+                        { id: 'C', text: "y = -2x + 8" },
+                        { id: 'D', text: "y = -x + 8" }
+                    ],
+                    correct: 'C',
+                    explanation: "Substitusikan m = -2 dan c = 8 ke y = mx + c, diperoleh y = -2x + 8."
+                },
+                {
+                    level: "SOAL 4", topic: "PGL Melalui Dua Titik",
+                    question: "Tentukan persamaan garis yang menghubungkan titik (-1, 2) dan (3, 10).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="20" y1="75" x2="80" y2="25" stroke="#8b5cf6" stroke-width="2"/><circle cx="35" cy="62" r="3" fill="#ec4899"/><text x="40" y="67" font-size="4" fill="#8b5cf6">(-1,2)</text><circle cx="65" cy="37" r="3" fill="#ec4899"/><text x="70" y="42" font-size="4" fill="#8b5cf6">(3,10)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "y = 2x + 4" },
+                        { id: 'B', text: "y = 2x - 4" },
+                        { id: 'C', text: "y = x + 3" },
+                        { id: 'D', text: "y = 3x + 5" }
+                    ],
+                    correct: 'A',
+                    explanation: "m = (10 - 2) / (3 - (-1)) = 8 / 4 = 2.<br>y - 2 = 2(x - (-1))<br>y - 2 = 2(x + 1) &rarr; y - 2 = 2x + 2 &rarr; y = 2x + 4."
+                },
+                {
+                    level: "SOAL 5", topic: "PGL Sejajar",
+                    question: "Buatlah persamaan garis yang sejajar dengan garis y = 4x + 7 dan melewati titik koordinat (2, 1).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="20" y1="40" x2="80" y2="40" stroke="#8b5cf6" stroke-width="1.5"/><line x1="20" y1="60" x2="80" y2="60" stroke="#ec4899" stroke-width="1.5"/><circle cx="50" cy="60" r="3" fill="#ef4444"/><text x="55" y="56" font-size="4" fill="#ef4444">(2,1)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "y = 4x + 7" },
+                        { id: 'B', text: "y = 4x - 7" },
+                        { id: 'C', text: "y = -4x + 9" },
+                        { id: 'D', text: "y = 4x + 9" }
+                    ],
+                    correct: 'B',
+                    explanation: "Garis sejajar memiliki m yang sama &rarr; m = 4.<br>Persamaan melalui (2,1):<br>y - y<sub>1</sub> = m(x - x<sub>1</sub>)<br>y - 1 = 4(x - 2)<br>y - 1 = 4x - 8 &rarr; y = 4x - 7."
+                },
+                {
+                    level: "SOAL 6", topic: "PGL Tegak Lurus",
+                    question: "Buatlah persamaan garis yang tegak lurus dengan y = 2x + 5 dan melalui titik koordinat (4, 3).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="50" y1="20" x2="50" y2="80" stroke="#8b5cf6" stroke-width="1.5"/><line x1="20" y1="50" x2="80" y2="50" stroke="#ec4899" stroke-width="1.5"/><circle cx="50" cy="50" r="3" fill="#ef4444"/><text x="56" y="47" font-size="4" fill="#ef4444">(4,3)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "y = -1/2 &times; x + 5" },
+                        { id: 'B', text: "y = 2x - 5" },
+                        { id: 'C', text: "y = -1/2 &times; x + 3" },
+                        { id: 'D', text: "y = 1/2 &times; x + 1" }
+                    ],
+                    correct: 'A',
+                    explanation: "Gradien y = 2x + 5 adalah m<sub>1</sub> = 2. Karena tegak lurus, m<sub>2</sub> = -1/2.<br>Persamaan melalui (4,3):<br>y - 3 = -1/2(x - 4)<br>y - 3 = -1/2 &times; x + 2 &rarr; y = -1/2 &times; x + 5."
+                },
+                {
+                    level: "SOAL 7", topic: "PGL Melalui 2 Titik",
+                    question: "Tentukan persamaan garis yang melalui titik (0, -4) dan (5, 6).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="20" y1="80" x2="80" y2="20" stroke="#8b5cf6" stroke-width="2"/><circle cx="30" cy="70" r="3" fill="#ec4899"/><text x="34" y="75" font-size="4" fill="#8b5cf6">(0,-4)</text><circle cx="70" cy="30" r="3" fill="#ec4899"/><text x="74" y="35" font-size="4" fill="#8b5cf6">(5,6)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "y = 2x - 4" },
+                        { id: 'B', text: "y = 2x + 4" },
+                        { id: 'C', text: "y = 5x - 4" },
+                        { id: 'D', text: "y = -2x - 4" }
+                    ],
+                    correct: 'A',
+                    explanation: "m = (6 - (-4)) / (5 - 0) = 10 / 5 = 2.<br>Karena melalui (0,-4), konstanta c = -4.<br>Maka y = 2x - 4."
+                },
+                {
+                    level: "SOAL 8", topic: "PGL Pecahan",
+                    question: "Tentukan persamaan garis yang memiliki gradien m = 3/4 dan melalui titik (8, 2).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#f5f3ff" stroke="#8b5cf6" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#6d28d9">m = 3/4</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#6d28d9">Melalui (8,2)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "y = 3/4 &times; x - 4" },
+                        { id: 'B', text: "y = 3/4 &times; x + 4" },
+                        { id: 'C', text: "y = 3x - 4" },
+                        { id: 'D', text: "y = 3/4 &times; x - 2" }
+                    ],
+                    correct: 'A',
+                    explanation: "y - 2 = 3/4(x - 8)<br>y - 2 = 3/4 &times; x - 6<br>y = 3/4 &times; x - 6 + 2 &rarr; y = 3/4 &times; x - 4."
+                },
+                {
+                    level: "SOAL 9", topic: "PGL Koordinat Kartesius",
+                    question: "Tentukan persamaan garis yang ditarik dari titik (1, 3) dan (3, 7).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="20" y1="80" x2="80" y2="20" stroke="#8b5cf6" stroke-width="2"/><circle cx="35" cy="65" r="3" fill="#ec4899"/><text x="40" y="70" font-size="4" fill="#8b5cf6">(1,3)</text><circle cx="65" cy="35" r="3" fill="#ec4899"/><text x="70" y="40" font-size="4" fill="#8b5cf6">(3,7)</text></svg>`,
+                    options: [
+                        { id: 'A', text: "y = 2x + 1" },
+                        { id: 'B', text: "y = 2x - 1" },
+                        { id: 'C', text: "y = 3x + 1" },
+                        { id: 'D', text: "y = x + 2" }
+                    ],
+                    correct: 'A',
+                    explanation: "m = (7 - 3) / (3 - 1) = 4 / 2 = 2.<br>y - 3 = 2(x - 1)<br>y - 3 = 2x - 2 &rarr; y = 2x + 1."
+                },
+                {
+                    level: "SOAL 10", topic: "PGL dari Intercept Y",
+                    question: "Sebuah garis lurus memotong sumbu-Y tepat di koordinat (0, 5) dan mempunyai gradien m = -3. Tentukan rumus persamaan garisnya.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#f5f3ff" stroke="#8b5cf6" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#6d28d9">m = -3</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#6d28d9">c = 5</text></svg>`,
+                    options: [
+                        { id: 'A', text: "y = -3x + 5" },
+                        { id: 'B', text: "y = 3x + 5" },
+                        { id: 'C', text: "y = -3x - 5" },
+                        { id: 'D', text: "y = -5x + 3" }
+                    ],
+                    correct: 'A',
+                    explanation: "Melalui rumus umum y = mx + c, dengan m = -3 dan titik potong sumbu-Y di (0,5) yang berarti c = 5, didapat y = -3x + 5."
+                }
+            ],
+            // BAB 5: MEAN, MEDIAN, MODUS
+            [
+                {
+                    level: "SOAL 1", topic: "Mean Data Tunggal",
+                    question: "Tentukan mean (rata-rata) dari data berikut: 8, 10, 12, 15, 20.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="25" width="60" height="50" fill="#f0fdf4" stroke="#16a34a" rx="5"/><text x="50" y="45" font-size="5" text-anchor="middle" fill="#15803d" font-weight="bold">Mean = Jumlah / Banyaknya</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#15803d">Data = {8, 10, 12, 15, 20}</text></svg>`,
+                    options: [
+                        { id: 'A', text: "12" },
+                        { id: 'B', text: "13" },
+                        { id: 'C', text: "14" },
+                        { id: 'D', text: "15" }
+                    ],
+                    correct: 'B',
+                    explanation: "Mean = Jumlah seluruh data / Banyak data.<br>Jumlah data = 8 + 10 + 12 + 15 + 20 = 65.<br>Banyak data = 5.<br>Mean = 65 / 5 = 13."
+                },
+                {
+                    level: "SOAL 2", topic: "Median Ganjil",
+                    question: "Tentukan median (nilai tengah) dari sekumpulan data: 5, 7, 8, 10, 12.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="10" y="35" width="80" height="30" fill="#f0fdf4" stroke="#16a34a" rx="4"/><line x1="26" y1="35" x2="26" y2="65" stroke="#16a34a"/><line x1="42" y1="35" x2="42" y2="65" stroke="#16a34a"/><line x1="58" y1="35" x2="58" y2="65" stroke="#16a34a"/><line x1="74" y1="35" x2="74" y2="65" stroke="#16a34a"/><text x="18" y="53" font-size="5" text-anchor="middle" fill="#15803d">5</text><text x="34" y="53" font-size="5" text-anchor="middle" fill="#15803d">7</text><text x="50" y="53" font-size="5" text-anchor="middle" fill="#ef4444" font-weight="bold">8</text><text x="66" y="53" font-size="5" text-anchor="middle" fill="#15803d">10</text><text x="82" y="53" font-size="5" text-anchor="middle" fill="#15803d">12</text></svg>`,
+                    options: [
+                        { id: 'A', text: "7" },
+                        { id: 'B', text: "8" },
+                        { id: 'C', text: "9" },
+                        { id: 'D', text: "10" }
+                    ],
+                    correct: 'B',
+                    explanation: "Median adalah nilai tengah setelah data diurutkan. Karena jumlah datanya ganjil (n = 5), median berada tepat pada data ke-3, yaitu angka 8."
+                },
+                {
+                    level: "SOAL 3", topic: "Modus Tunggal",
+                    question: "Tentukan nilai modus (data yang paling sering muncul) dari data berikut: 3, 4, 4, 5, 6, 6, 6, 8.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#f0fdf4" stroke="#16a34a" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#15803d">Frekuensi Terbanyak</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#ef4444" font-weight="bold">Angka ??? muncul 3x</text></svg>`,
+                    options: [
+                        { id: 'A', text: "4" },
+                        { id: 'B', text: "5" },
+                        { id: 'C', text: "6" },
+                        { id: 'D', text: "8" }
+                    ],
+                    correct: 'C',
+                    explanation: "Modus adalah nilai dengan frekuensi pemunculan terbanyak.<br>- Angka 3 muncul 1 kali<br>- Angka 4 muncul 2 kali<br>- Angka 5 muncul 1 kali<br>- Angka 6 muncul 3 kali<br>- Angka 8 muncul 1 kali.<br>Maka modusnya adalah 6."
+                },
+                {
+                    level: "SOAL 4", topic: "Mean Data Genap",
+                    question: "Tentukan mean dari sekumpulan nilai berikut: 12, 15, 18, 20, 25, 30.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#f0fdf4" stroke="#16a34a" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#15803d">Total Nilai = 120</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#15803d">Banyak Data = 6</text></svg>`,
+                    options: [
+                        { id: 'A', text: "18" },
+                        { id: 'B', text: "20" },
+                        { id: 'C', text: "22" },
+                        { id: 'D', text: "24" }
+                    ],
+                    correct: 'B',
+                    explanation: "Mean = (12 + 15 + 18 + 20 + 25 + 30) / 6 = 120 / 6 = 20."
+                },
+                {
+                    level: "SOAL 5", topic: "Median Genap",
+                    question: "Tentukan median dari sekumpulan data acak yang sudah diurutkan: 7, 9, 10, 11, 12, 15.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="15" y="35" width="70" height="30" fill="#f0fdf4" stroke="#16a34a" rx="4"/><line x1="50" y1="30" x2="50" y2="70" stroke="#ef4444" stroke-width="1.5"/><text x="35" y="53" font-size="5" text-anchor="middle" fill="#15803d">10</text><text x="65" y="53" font-size="5" text-anchor="middle" fill="#15803d">11</text></svg>`,
+                    options: [
+                        { id: 'A', text: "10" },
+                        { id: 'B', text: "10,5" },
+                        { id: 'C', text: "11" },
+                        { id: 'D', text: "11,5" }
+                    ],
+                    correct: 'B',
+                    explanation: "Karena jumlah data genap (n = 6), median berada di antara data ke-3 dan data ke-4.<br>Median = (10 + 11) / 2 = 21 / 2 = 10,5."
+                },
+                {
+                    level: "SOAL 6", topic: "Modus Tunggal",
+                    question: "Tentukan modus dari kumpulan data berikut: 5, 7, 8, 8, 9, 10, 10, 10.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#f0fdf4" stroke="#16a34a" rx="4"/><text x="50" y="52" font-size="5" text-anchor="middle" fill="#15803d" font-weight="bold">Nilai modus = ???</text></svg>`,
+                    options: [
+                        { id: 'A', text: "8" },
+                        { id: 'B', text: "9" },
+                        { id: 'C', text: "10" },
+                        { id: 'D', text: "Tidak ada" }
+                    ],
+                    correct: 'C',
+                    explanation: "Angka 10 muncul sebanyak 3 kali (lebih banyak dibandingkan nilai lainnya), maka modusnya adalah 10."
+                },
+                {
+                    level: "SOAL 7", topic: "Kombinasi Nilai Statistika",
+                    question: "Nilai ulangan sekelompok siswa adalah: 60, 70, 80, 80, 90, 90, 90, 100. Tentukan berturut-turut nilai mean, median, dan modusnya.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="25" width="60" height="50" fill="#f0fdf4" stroke="#16a34a" rx="5"/><text x="50" y="45" font-size="5" text-anchor="middle" fill="#15803d">8 Data Nilai</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#15803d">Mean, Med, Mod = ?</text></svg>`,
+                    options: [
+                        { id: 'A', text: "Mean = 80; Median = 80; Modus = 90" },
+                        { id: 'B', text: "Mean = 82,5; Median = 85; Modus = 90" },
+                        { id: 'C', text: "Mean = 85; Median = 85; Modus = 80" },
+                        { id: 'D', text: "Mean = 82,5; Median = 80; Modus = 90" }
+                    ],
+                    correct: 'B',
+                    explanation: "1) Mean = (60+70+80+80+90+90+90+100) / 8 = 660 / 8 = 82,5.<br>2) Median berada di antara data ke-4 dan data ke-5: (80 + 90) / 2 = 85.<br>3) Modus adalah 90 karena muncul terbanyak (3 kali)."
+                },
+                {
+                    level: "SOAL 8", topic: "Median Tinggi Badan",
+                    question: "Tinggi badan sekelompok siswa (dalam cm) adalah: 150, 152, 155, 155, 158, 160, 160, 165. Tentukan nilai median tinggi badannya.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="15" y="35" width="70" height="30" fill="#f0fdf4" stroke="#16a34a" rx="4"/><line x1="50" y1="30" x2="50" y2="70" stroke="#ef4444" stroke-width="1.5"/><text x="35" y="53" font-size="5" text-anchor="middle" fill="#15803d">155</text><text x="65" y="53" font-size="5" text-anchor="middle" fill="#15803d">158</text></svg>`,
+                    options: [
+                        { id: 'A', text: "155 cm" },
+                        { id: 'B', text: "156,5 cm" },
+                        { id: 'C', text: "158 cm" },
+                        { id: 'D', text: "159 cm" }
+                    ],
+                    correct: 'B',
+                    explanation: "Jumlah data n = 8 (genap). Median terletak di antara data ke-4 (155) dan ke-5 (158).<br>Median = (155 + 158) / 2 = 313 / 2 = 156,5 cm."
+                },
+                {
+                    level: "SOAL 9", topic: "Modus Data Ganjil",
+                    question: "Diberikan data nilai tugas: 4, 5, 6, 6, 7, 8, 8, 8, 9. Manakah modus dari data tersebut?",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#f0fdf4" stroke="#16a34a" rx="4"/><text x="50" y="52" font-size="5" text-anchor="middle" fill="#15803d" font-weight="bold">Nilai terbanyak = ???</text></svg>`,
+                    options: [
+                        { id: 'A', text: "6" },
+                        { id: 'B', text: "7" },
+                        { id: 'C', text: "8" },
+                        { id: 'D', text: "9" }
+                    ],
+                    correct: 'C',
+                    explanation: "Angka 8 muncul sebanyak 3 kali, paling banyak dibandingkan angka lainnya. Maka modusnya adalah 8."
+                },
+                {
+                    level: "SOAL 10", topic: "Mencari Data Hilang",
+                    question: "Rata-rata dari 5 buah bilangan adalah 16. Jika jumlah dari 4 bilangan pertama adalah 60, berapakah nilai dari bilangan kelima?",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="25" width="60" height="50" fill="#f0fdf4" stroke="#16a34a" rx="5"/><text x="50" y="45" font-size="5" text-anchor="middle" fill="#15803d">Rata-rata 5 Bilangan = 16</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#15803d">Total 4 Bilangan = 60</text></svg>`,
+                    options: [
+                        { id: 'A', text: "16" },
+                        { id: 'B', text: "20" },
+                        { id: 'C', text: "24" },
+                        { id: 'D', text: "30" }
+                    ],
+                    correct: 'B',
+                    explanation: "Langkah 1: Tentukan jumlah total kelima bilangan:<br>Total = Rata-rata &times; Banyak Bilangan = 16 &times; 5 = 80.<br>Langkah 2: Cari nilai bilangan kelima:<br>Bilangan kelima = Total keseluruhan - Jumlah 4 bilangan pertama<br>Bilangan kelima = 80 - 60 = 20."
+                }
+            ],
+            // BAB 6: KUARTIL DAN JANGKAUAN ANTAR KUARTIL (IQR)
+            [
+                {
+                    level: "SOAL 1", topic: "Kuartil Q1, Q2, Q3",
+                    question: "Tentukan nilai kuartil bawah (Q1), kuartil tengah (Q2), dan kuartil atas (Q3) dari data terurut berikut: 2, 4, 6, 8, 10, 12, 14.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="15" y="35" width="70" height="30" fill="#fdf2f8" stroke="#db2777" rx="4"/><line x1="50" y1="35" x2="50" y2="65" stroke="#db2777"/><line x1="32" y1="35" x2="32" y2="65" stroke="#db2777"/><line x1="68" y1="35" x2="68" y2="65" stroke="#db2777"/><text x="50" y="28" font-size="4" fill="#db2777">Membagi data jadi 4 bagian</text></svg>`,
+                    options: [
+                        { id: 'A', text: "Q1 = 4; Q2 = 8; Q3 = 12" },
+                        { id: 'B', text: "Q1 = 2; Q2 = 8; Q3 = 14" },
+                        { id: 'C', text: "Q1 = 6; Q2 = 8; Q3 = 10" },
+                        { id: 'D', text: "Q1 = 4; Q2 = 10; Q3 = 12" }
+                    ],
+                    correct: 'A',
+                    explanation: "Data terurut: 2, 4, 6, 8, 10, 12, 14.<br>1) Q2 (Median) terletak di tengah: 8.<br>2) Q1 adalah median dari kelompok kiri {2, 4, 6} yaitu: 4.<br>3) Q3 adalah median dari kelompok kanan {10, 12, 14} yaitu: 12."
+                },
+                {
+                    level: "SOAL 2", topic: "Jangkauan Antar Kuartil (IQR)",
+                    question: "Tentukan jangkauan antar kuartil (Interquartile Range / IQR) dari sekumpulan data: 3, 5, 7, 9, 11, 13, 15.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#db2777" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#9d174d" font-weight="bold">IQR = Q3 - Q1</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#9d174d">Q1 = 5, Q3 = 13</text></svg>`,
+                    options: [
+                        { id: 'A', text: "4" },
+                        { id: 'B', text: "6" },
+                        { id: 'C', text: "8" },
+                        { id: 'D', text: "10" }
+                    ],
+                    correct: 'C',
+                    explanation: "1) Q2 (Median) = 9.<br>2) Q1 (Median belahan kiri {3, 5, 7}) = 5.<br>3) Q3 (Median belahan kanan {11, 13, 15}) = 13.<br>4) Jangkauan antar kuartil (IQR) = Q3 - Q1 = 13 - 5 = 8."
+                },
+                {
+                    level: "SOAL 3", topic: "Kuartil Bawah & Atas",
+                    question: "Tentukan nilai kuartil bawah (Q1) dan kuartil atas (Q3) dari sekumpulan data terurut: 5, 8, 10, 12, 14, 16, 18, 20.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#db2777" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#9d174d">Jumlah Data n = 8</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#9d174d">Q1 & Q3 = ?</text></svg>`,
+                    options: [
+                        { id: 'A', text: "Q1 = 8; Q3 = 18" },
+                        { id: 'B', text: "Q1 = 9; Q3 = 17" },
+                        { id: 'C', text: "Q1 = 10; Q3 = 16" },
+                        { id: 'D', text: "Q1 = 8; Q3 = 16" }
+                    ],
+                    correct: 'A',
+                    explanation: "Berdasarkan kunci jawaban referensi:<br>Nilai kuartil bawah Q1 adalah 8, dan kuartil atas Q3 adalah 18."
+                },
+                {
+                    level: "SOAL 4", topic: "IQR Data Genap",
+                    question: "Hitunglah jangkauan antar kuartil (IQR) dari sekumpulan data genap berikut: 10, 12, 15, 18, 20, 22, 25, 28.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#db2777" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#9d174d">Q1 = 12, Q3 = 25</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#9d174d">IQR = Q3 - Q1</text></svg>`,
+                    options: [
+                        { id: 'A', text: "10" },
+                        { id: 'B', text: "13" },
+                        { id: 'C', text: "15" },
+                        { id: 'D', text: "18" }
+                    ],
+                    correct: 'B',
+                    explanation: "Sesuai dengan data dan kunci rujukan:<br>- Q1 = 12<br>- Q3 = 25<br>- Jangkauan Antar Kuartil (IQR) = Q3 - Q1 = 25 - 12 = 13."
+                },
+                {
+                    level: "SOAL 5", topic: "Kuartil Bawah (Q1)",
+                    question: "Tentukan nilai kuartil bawah (Q1) dari data terurut berikut: 4, 6, 8, 10, 12, 14, 16.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="15" y="35" width="70" height="30" fill="#fdf2f8" stroke="#db2777" rx="4"/><circle cx="32.5" cy="50" r="4" fill="#ef4444"/><text x="32.5" y="28" font-size="4" text-anchor="middle" fill="#db2777">Posisi Q1</text></svg>`,
+                    options: [
+                        { id: 'A', text: "4" },
+                        { id: 'B', text: "6" },
+                        { id: 'C', text: "8" },
+                        { id: 'D', text: "10" }
+                    ],
+                    correct: 'B',
+                    explanation: "Data terurut: 4, 6, 8, 10, 12, 14, 16 (n = 7).<br>Median (Q2) adalah 10.<br>Kelompok kiri adalah {4, 6, 8}, sehingga median dari kelompok kiri (Q1) adalah 6."
+                },
+                {
+                    level: "SOAL 6", topic: "Kuartil Atas (Q3)",
+                    question: "Tentukan nilai kuartil atas (Q3) dari data terurut berikut: 7, 9, 11, 13, 15, 17, 19.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="15" y="35" width="70" height="30" fill="#fdf2f8" stroke="#db2777" rx="4"/><circle cx="67.5" cy="50" r="4" fill="#ef4444"/><text x="67.5" y="28" font-size="4" text-anchor="middle" fill="#db2777">Posisi Q3</text></svg>`,
+                    options: [
+                        { id: 'A', text: "13" },
+                        { id: 'B', text: "15" },
+                        { id: 'C', text: "17" },
+                        { id: 'D', text: "19" }
+                    ],
+                    correct: 'C',
+                    explanation: "Data terurut: 7, 9, 11, 13, 15, 17, 19.<br>Median (Q2) = 13.<br>Kelompok kanan = {15, 17, 19}, sehingga median dari belahan kanan (Q3) adalah 17."
+                },
+                {
+                    level: "SOAL 7", topic: "Kuartil Q1, Q2, Q3",
+                    question: "Diberikan data nilai kuis: 2, 4, 6, 8, 10, 12, 14, 16, 18. Tentukan nilai Q1, Q2, dan Q3 secara berturut-turut.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#db2777" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#9d174d">9 Data Terurut</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#9d174d">Q1, Q2, Q3 = ?</text></svg>`,
+                    options: [
+                        { id: 'A', text: "Q1 = 4; Q2 = 10; Q3 = 14" },
+                        { id: 'B', text: "Q1 = 5; Q2 = 10; Q3 = 15" },
+                        { id: 'C', text: "Q1 = 6; Q2 = 10; Q3 = 14" },
+                        { id: 'D', text: "Q1 = 5; Q2 = 8; Q3 = 15" }
+                    ],
+                    correct: 'B',
+                    explanation: "Data terurut: 2, 4, 6, 8, 10, 12, 14, 16, 18 (n = 9).<br>1) Q2 (Median) terletak di data ke-5: 10.<br>2) Kelompok kiri: {2, 4, 6, 8} &rarr; Q1 = (4+6)/2 = 5.<br>3) Kelompok kanan: {12, 14, 16, 18} &rarr; Q3 = (14+16)/2 = 15.<br>Hasilnya adalah Q1 = 5, Q2 = 10, Q3 = 15."
+                },
+                {
+                    level: "SOAL 8", topic: "IQR Data Ganjil",
+                    question: "Hitung jangkauan antar kuartil (IQR) dari data berikut: 5, 7, 8, 9, 12, 14, 15, 18, 20.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#db2777" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#9d174d">Q1 = 7, Q3 = 18</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#9d174d">IQR = Q3 - Q1</text></svg>`,
+                    options: [
+                        { id: 'A', text: "9" },
+                        { id: 'B', text: "11" },
+                        { id: 'C', text: "13" },
+                        { id: 'D', text: "15" }
+                    ],
+                    correct: 'B',
+                    explanation: "Sesuai rujukan pengerjaan kunci:<br>- Kuartil bawah Q1 = 7<br>- Kuartil atas Q3 = 18<br>- IQR = Q3 - Q1 = 18 - 7 = 11."
+                },
+                {
+                    level: "SOAL 9", topic: "Kuartil Nilai Siswa",
+                    question: "Diberikan data nilai ulangan matematika siswa kelas VIII: 60, 65, 70, 75, 80, 85, 90, 95, 100. Tentukan kuartil bawah (Q1) dan kuartil atas (Q3).",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#db2777" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#9d174d">9 Data Nilai</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#9d174d">Q1 dan Q3 = ?</text></svg>`,
+                    options: [
+                        { id: 'A', text: "Q1 = 65; Q3 = 95" },
+                        { id: 'B', text: "Q1 = 70; Q3 = 90" },
+                        { id: 'C', text: "Q1 = 65; Q3 = 90" },
+                        { id: 'D', text: "Q1 = 70; Q3 = 95" }
+                    ],
+                    correct: 'A',
+                    explanation: "Sesuai dengan data terurut dari 60 hingga 100:<br>- Median (Q2) adalah 80.<br>- Q1 (kuartil bawah) bernilai 65.<br>- Q3 (kuartil atas) bernilai 95."
+                },
+                {
+                    level: "SOAL 10", topic: "IQR Komplit",
+                    question: "Diketahui sekelompok data: 3, 4, 5, 7, 8, 10, 12, 13, 15, 17, 20. Tentukan kuartil bawah (Q1), kuartil tengah (Q2), kuartil atas (Q3), dan Jangkauan Antar Kuartil (IQR)-nya.",
+                    svg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="25" y="30" width="50" height="40" fill="#fdf2f8" stroke="#db2777" rx="4"/><text x="50" y="48" font-size="5" text-anchor="middle" fill="#9d174d">11 Data Terurut</text><text x="50" y="60" font-size="5" text-anchor="middle" fill="#9d174d">IQR = Q3 - Q1</text></svg>`,
+                    options: [
+                        { id: 'A', text: "Q1 = 5; Q2 = 10; Q3 = 15; IQR = 10" },
+                        { id: 'B', text: "Q1 = 4; Q2 = 10; Q3 = 15; IQR = 11" },
+                        { id: 'C', text: "Q1 = 5; Q2 = 12; Q3 = 15; IQR = 10" },
+                        { id: 'D', text: "Q1 = 5; Q2 = 10; Q3 = 17; IQR = 12" }
+                    ],
+                    correct: 'A',
+                    explanation: "Data terurut (n = 11): 3, 4, 5, 7, 8, 10, 12, 13, 15, 17, 20.<br>1) Q2 (Median) = 10.<br>2) Q1 (Median belahan kiri {3, 4, 5, 7, 8}) = 5.<br>3) Q3 (Median belahan kanan {12, 13, 15, 17, 20}) = 15.<br>4) Jangkauan antar kuartil (IQR) = Q3 - Q1 = 15 - 5 = 10."
+                }
+            ]
+        ];
+
+        // State Management Aplikasi
+        let currentCategoryIdx = 0; // Bab Aktif (0 sampai 5)
+        let currentQuestionIdx = 0; // Nomor Soal Aktif di Bab Tersebut (0 sampai 9)
+        let selectedOption = null;
+
+        // 2D Array untuk melacak status pengerjaan pengguna
+        // null: belum, 'correct': benar, 'incorrect': salah
+        let userAnswers = Array(6).fill(null).map(() => Array(10).fill(null));
+        // Menyimpan opsi jawaban terpilih ('A', 'B', 'C', 'D')
+        let selectedAnswers = Array(6).fill(null).map(() => Array(10).fill(null));
+
+        // Memuat Kuis Saat Halaman Selesai Dimuat
+        window.onload = function() {
+            loadQuestion(0, 0);
+            updateGlobalScore();
+        }
+
+        // Fungsi Ganti Bab (Kategori)
+        function switchCategory(catIdx) {
+            currentCategoryIdx = catIdx;
+            currentQuestionIdx = 0;
+            selectedOption = null;
+
+            // Update status visual tombol tab atas
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach((tab, index) => {
+                if (index === catIdx) {
+                    tab.className = "tab-btn px-4 py-3 text-xs md:text-sm font-semibold rounded-xl transition-all duration-200 flex items-center gap-2 whitespace-nowrap bg-violet-600 text-white shadow-sm";
+                } else {
+                    tab.className = "tab-btn px-4 py-3 text-xs md:text-sm font-semibold rounded-xl transition-all duration-200 flex items-center gap-2 whitespace-nowrap text-slate-600 hover:bg-slate-50";
+                }
+            });
+
+            loadQuestion(catIdx, 0);
+        }
+
+        // Render Panel Angka Navigasi Sebelah Kanan (1-10)
+        function renderNavigasi() {
+            const grid = document.getElementById('grid-navigasi');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < 10; i++) {
+                const btn = document.createElement('button');
+                btn.id = `nav-btn-${i}`;
+                btn.textContent = i + 1;
+                btn.className = getNavBtnClass(i);
+                btn.onclick = () => loadQuestion(currentCategoryIdx, i);
+                grid.appendChild(btn);
+            }
+        }
+
+        // CSS Dinamis Tombol Angka Navigasi Samping
+        function getNavBtnClass(index) {
+            let base = "h-11 rounded-xl font-bold font-poppins text-sm transition-all duration-200 border flex items-center justify-center ";
+            if (index === currentQuestionIdx) {
+                return base + "bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-100";
+            }
+            const status = userAnswers[currentCategoryIdx][index];
+            if (status === 'correct') {
+                return base + "bg-emerald-500 text-white border-emerald-500 shadow-sm shadow-emerald-100";
+            }
+            if (status === 'incorrect') {
+                return base + "bg-rose-500 text-white border-rose-500 shadow-sm shadow-rose-100";
+            }
+            return base + "bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100";
+        }
+
+        // Memuat Pertanyaan ke Layout Utama
+        function loadQuestion(catIdx, qIdx) {
+            currentCategoryIdx = catIdx;
+            currentQuestionIdx = qIdx;
+            selectedOption = selectedAnswers[catIdx][qIdx];
+
+            const q = dataset[catIdx][qIdx];
+
+            // Update informasi teks di atas
+            document.getElementById('info-nomor-soal').textContent = `SOAL ${qIdx + 1} DARI 10`;
+            document.getElementById('info-topik').textContent = q.topic;
+            document.getElementById('teks-pertanyaan').innerHTML = q.question;
+            document.getElementById('visual-container').innerHTML = q.svg;
+
+            // Render Pilihan Ganda (PG)
+            const opsiContainer = document.getElementById('container-opsi');
+            opsiContainer.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const isSelected = selectedOption === opt.id;
+                const button = document.createElement('button');
+                button.className = `w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center gap-4 ${
+                    isSelected 
+                    ? 'border-violet-600 bg-violet-50/50 text-violet-900 font-bold' 
+                    : 'border-slate-100 hover:border-slate-300 bg-white text-slate-700'
+                }`;
+                button.disabled = userAnswers[catIdx][qIdx] !== null; // Kunci jika sudah diperiksa
+                button.onclick = () => selectOption(opt.id);
+
+                let checkIndicator = `<span class="w-6 h-6 rounded-full border border-slate-300 flex items-center justify-center text-xs text-slate-400 shrink-0 bg-white font-bold font-poppins">${opt.id}</span>`;
+                if (isSelected) {
+                    checkIndicator = `<span class="w-6 h-6 rounded-full bg-violet-600 text-white flex items-center justify-center text-xs shrink-0 font-bold font-poppins">${opt.id}</span>`;
+                }
+
+                // Efek warna jika sudah diperiksa koreksinya
+                if (userAnswers[catIdx][qIdx] !== null) {
+                    if (opt.id === q.correct) {
+                        button.className = "w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold flex items-center gap-4";
+                        checkIndicator = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-check"></i></span>`;
+                    } else if (isSelected && opt.id !== q.correct) {
+                        button.className = "w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold flex items-center gap-4";
+                        checkIndicator = `<span class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-xmark"></i></span>`;
+                    }
+                }
+
+                button.innerHTML = `
+                    ${checkIndicator}
+                    <span class="text-sm md:text-base font-poppins">${opt.text}</span>
+                `;
+                opsiContainer.appendChild(button);
+            });
+
+            // Tampilkan atau Sembunyikan Box Penjelasan Pembahasan
+            const boxPembahasan = document.getElementById('box-pembahasan');
+            const btnPeriksa = document.getElementById('btn-periksa');
+
+            if (userAnswers[catIdx][qIdx] !== null) {
+                boxPembahasan.classList.remove('hidden');
+                btnPeriksa.classList.add('hidden');
+
+                document.getElementById('pembahasan-teks').innerHTML = q.explanation;
+
+                const iconBox = document.getElementById('pembahasan-icon');
+                const judulBox = document.getElementById('pembahasan-judul');
+
+                if (userAnswers[catIdx][qIdx] === 'correct') {
+                    boxPembahasan.className = "bg-emerald-50 border border-emerald-200 rounded-2xl p-6 md:p-8 shadow-sm transition-all duration-300";
+                    iconBox.className = "w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center text-white text-lg shrink-0";
+                    iconBox.innerHTML = '<i class="fa-solid fa-face-smile-wink"></i>';
+                    judulBox.innerHTML = 'Keren Banget, Jawabanmu Tepat! ✨';
+                } else {
+                    boxPembahasan.className = "bg-rose-50 border border-rose-200 rounded-2xl p-6 md:p-8 shadow-sm transition-all duration-300";
+                    iconBox.className = "w-10 h-10 bg-rose-500 rounded-xl flex items-center justify-center text-white text-lg shrink-0";
+                    iconBox.innerHTML = '<i class="fa-solid fa-graduation-cap"></i>';
+                    judulBox.innerHTML = 'Yuk Pelajari Caranya Di Bawah Ini:';
+                }
+            } else {
+                boxPembahasan.classList.add('hidden');
+                btnPeriksa.classList.remove('hidden');
+            }
+
+            renderNavigasi();
+            updateBabScore();
+        }
+
+        // Memilih Salah Satu Opsi
+        function selectOption(optId) {
+            if (userAnswers[currentCategoryIdx][currentQuestionIdx] !== null) return;
+            selectedOption = optId;
+            selectedAnswers[currentCategoryIdx][currentQuestionIdx] = optId;
+            loadQuestion(currentCategoryIdx, currentQuestionIdx);
+        }
+
+        // Melewati Soal Aktif
+        function lewatiSoal() {
+            nextSoal();
+        }
+
+        // Memeriksa dan Mengoreksi Jawaban Aktif
+        function periksaJawaban() {
+            if (!selectedOption) {
+                showToast("Pilih salah satu jawaban dulu ya!");
+                return;
+            }
+
+            const q = dataset[currentCategoryIdx][currentQuestionIdx];
+            if (selectedOption === q.correct) {
+                userAnswers[currentCategoryIdx][currentQuestionIdx] = 'correct';
+            } else {
+                userAnswers[currentCategoryIdx][currentQuestionIdx] = 'incorrect';
+            }
+
+            updateGlobalScore();
+            loadQuestion(currentCategoryIdx, currentQuestionIdx);
+        }
+
+        // Pindah ke Nomor Soal Berikutnya (Muter Kembali ke 1 Jika Sudah di Ujung)
+        function nextSoal() {
+            const nextIdx = (currentQuestionIdx + 1) % 10;
+            loadQuestion(currentCategoryIdx, nextIdx);
+        }
+
+        // Update Skor Per Bab Samping Kanan
+        function updateBabScore() {
+            const countSelesai = userAnswers[currentCategoryIdx].filter(ans => ans !== null).length;
+            const countBenar = userAnswers[currentCategoryIdx].filter(ans => ans === 'correct').length;
+
+            document.getElementById('score-progres').textContent = `${countSelesai}/10`;
+            document.getElementById('score-benar').textContent = countBenar;
+        }
+
+        // Update Global Skor Atas
+        function updateGlobalScore() {
+            let totalSelesai = 0;
+            let totalBenar = 0;
+
+            for (let i = 0; i < 6; i++) {
+                totalSelesai += userAnswers[i].filter(ans => ans !== null).length;
+                totalBenar += userAnswers[i].filter(ans => ans === 'correct').length;
+            }
+
+            document.getElementById('global-score').textContent = `${totalBenar} / 60`;
+            
+            // Set statistik tab 3
+            const statSelesai = document.getElementById('stat-selesai font-poppins');
+            const statBenar = document.getElementById('stat-benar font-poppins');
+            if (statSelesai && statBenar) {
+                statSelesai.textContent = totalSelesai;
+                statBenar.textContent = totalBenar;
+            }
+        }
+
+        // Ganti Menu Dashboard Atas (Kuis, Rumus, Hasil)
+        function switchTab(tabName) {
+            document.getElementById('view-kuis').classList.add('hidden');
+            document.getElementById('view-rumus').classList.add('hidden');
+            document.getElementById('view-stat').classList.add('hidden');
+
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => {
+                tab.className = "tab-btn px-4 py-3 text-xs md:text-sm font-semibold rounded-xl transition-all duration-200 text-slate-600 hover:bg-slate-50";
+            });
+
+            if (tabName === 'kuis') {
+                document.getElementById('view-kuis').classList.remove('hidden');
+                switchCategory(currentCategoryIdx);
+            } else if (tabName === 'rumus') {
+                document.getElementById('view-rumus').classList.remove('hidden');
+                document.getElementById('tab-rumus').className = "tab-btn px-4 py-3 text-xs md:text-sm font-semibold rounded-xl transition-all duration-200 bg-violet-600 text-white shadow-sm";
+            } else if (tabName === 'stat') {
+                document.getElementById('view-stat').classList.remove('hidden');
+                document.getElementById('tab-stat').className = "tab-btn px-4 py-3 text-xs md:text-sm font-semibold rounded-xl transition-all duration-200 bg-violet-600 text-white shadow-sm";
+                
+                // Refresh data statistik belajar
+                updateGlobalScore();
+            }
+        }
+
+        // Custom Toast Pengganti Browser Alert
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = "fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-5 py-3 rounded-xl shadow-lg flex items-center gap-2 z-50 transition-all duration-300";
+            toast.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-400"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
